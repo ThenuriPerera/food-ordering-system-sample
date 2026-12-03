@@ -149,6 +149,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             Login
         </a>
 
+        <a href="../customer/my-orders.php">My Orders</a>
+
     </nav>
 
 </header>
