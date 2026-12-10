@@ -2,7 +2,7 @@
 
 session_start();
 
-require_once "../config/db.php";
+require_once __DIR__ . "/../config/db.php";
 
 // 1. Check whether the customer is logged in
 if (!isset($_SESSION["user_id"])) {
@@ -10,8 +10,7 @@ if (!isset($_SESSION["user_id"])) {
     exit;
 }
 
-// 2. Check whether the cart is empty
-if (!isset($_SESSION["cart"]) || empty($_SESSION["cart"])) {
+if (empty($_SESSION["cart"])) {
     header("Location: ../cart/cart.php?error=empty");
     exit;
 }
@@ -21,53 +20,37 @@ if (empty($_SESSION["csrf_token"])) {
     $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
 }
 
-// 4. Load cart items from the database
-function getCheckoutItems($conn)
-{
-    $items = [];
-    $totalPrice = 0;
+$cartItems = [];
+$totalPrice = 0;
+$stmt = $conn->prepare(
+    "SELECT id, name, price
+     FROM foods
+     WHERE id = ?"
+);
 
-    foreach ($_SESSION["cart"] as $foodId => $quantity) {
-        $foodId = (int) $foodId;
-        $quantity = (int) $quantity;
+foreach ($_SESSION["cart"] as $foodId => $quantity) {
+    $foodId = (int) $foodId;
+    $quantity = (int) $quantity;
 
-        if ($foodId < 1 || $quantity < 1) {
-            continue;
-        }
-
-        $stmt = mysqli_prepare(
-            $conn,
-            "SELECT id, name, price FROM foods WHERE id = ?"
-        );
-
-        mysqli_stmt_bind_param($stmt, "i", $foodId);
-        mysqli_stmt_execute($stmt);
-
-        $result = mysqli_stmt_get_result($stmt);
-        $food = mysqli_fetch_assoc($result);
-
-        mysqli_stmt_close($stmt);
-
-        if (!$food) {
-            continue;
-        }
-
-        $food["quantity"] = $quantity;
-        $food["subtotal"] = $food["price"] * $quantity;
-
-        $totalPrice += $food["subtotal"];
-        $items[] = $food;
+    if ($foodId <= 0 || $quantity <= 0 || $quantity > 99) {
+        continue;
     }
 
-    return [
-        "items" => $items,
-        "total" => $totalPrice
-    ];
+    $stmt->bind_param("i", $foodId);
+    $stmt->execute();
+    $food = $stmt->get_result()->fetch_assoc();
+
+    if (!$food) {
+        continue;
+    }
+
+    $food["quantity"] = $quantity;
+    $food["subtotal"] = (float) $food["price"] * $quantity;
+    $totalPrice += $food["subtotal"];
+    $cartItems[] = $food;
 }
 
-$cartData = getCheckoutItems($conn);
-$cartItems = $cartData["items"];
-$totalPrice = $cartData["total"];
+$stmt->close();
 
 if (empty($cartItems)) {
     header("Location: ../cart/cart.php?error=invalid");
@@ -255,16 +238,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["place_order"])) {
 
                         <tr>
                             <td><?= htmlspecialchars($item["name"]) ?></td>
-
-                            <td>
-                                Rs. <?= number_format($item["price"], 2) ?>
-                            </td>
-
+                            <td>Rs. <?= number_format($item["price"], 2) ?></td>
                             <td><?= (int) $item["quantity"] ?></td>
-
-                            <td>
-                                Rs. <?= number_format($item["subtotal"], 2) ?>
-                            </td>
+                            <td>Rs. <?= number_format($item["subtotal"], 2) ?></td>
                         </tr>
 
                     <?php endforeach; ?>
@@ -274,13 +250,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["place_order"])) {
 
         </div>
 
-        <h2>
-            Total Amount: Rs. <?= number_format($totalPrice, 2) ?>
-        </h2>
-
+        <h2>Total Amount: Rs. <?= number_format($totalPrice, 2) ?></h2>
         <h2>Delivery Information</h2>
 
         <form action="../payment/create-checkout-session.php" method="POST">
+            <label for="coupon_code">Coupon Code (Optional):</label>
+            <input
+                type="text"
+                id="coupon_code"
+                name="coupon_code"
+                maxlength="50"
+                placeholder="Enter coupon code"
+            >
 
             <input
                 type="hidden"
@@ -296,7 +277,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["place_order"])) {
                 name="customer_name"
                 maxlength="100"
                 required
-                value="<?= htmlspecialchars($_SESSION["user_name"] ?? $_POST["customer_name"] ?? "") ?>"
+                value="<?= htmlspecialchars($_SESSION["user_name"] ?? "") ?>"
             >
 
             <label for="phone">Phone Number:</label>
@@ -318,12 +299,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["place_order"])) {
                 rows="4"
                 maxlength="255"
                 required
-            ><?= htmlspecialchars($_POST["address"] ?? "") ?></textarea>
+            ></textarea>
 
-            <button type="submit" name="place_order">
-                Place Order
-            </button>
-
+            <button type="submit">Continue to Payment</button>
         </form>
 
     </div>
@@ -338,5 +316,5 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["place_order"])) {
 </html>
 
 <?php
-mysqli_close($conn);
+$conn->close();
 ?>
