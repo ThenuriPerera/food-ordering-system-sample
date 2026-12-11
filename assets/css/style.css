@@ -1264,3 +1264,57 @@ table a {
 .remove-button:hover {
     background-color: #c0392b;
 }
+
+
+/* ========================================
+   13. ADMIN DASHBOARD
+======================================== */
+
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    margin-top: 35px;
+}
+
+.dashboard-card {
+    background-color: #ffffff;
+    padding: 30px 20px;
+    border-radius: 10px;
+    border: 1px solid #eeeeee;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    text-align: center;
+    transition: transform 0.3s ease,
+                box-shadow 0.3s ease;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.10);
+}
+
+.dashboard-card h3 {
+    color: #666666;
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.dashboard-card p {
+    color: #e85d04;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+/* Dashboard responsive design */
+
+@media (max-width: 992px) {
+    .dashboard-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .dashboard-stats {
+        grid-template-columns: 1fr;
+    }
+}
