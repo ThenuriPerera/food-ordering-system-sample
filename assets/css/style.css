@@ -1551,3 +1551,83 @@ table a {
 .dashboard-stats + .dashboard-section-title {
     margin-top: 40px;
 }
+
+
+/* ========================================
+   16. DATE-WISE SALES REPORT
+======================================== */
+
+.date-report-form {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 20px;
+    background-color: #ffffff;
+    padding: 25px;
+    margin-top: 20px;
+    border-radius: 10px;
+    border: 1px solid #eeeeee;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.date-report-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-width: 200px;
+}
+
+.date-report-field label {
+    color: #333333;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.date-report-field input {
+    padding: 12px;
+    border: 1px solid #dddddd;
+    border-radius: 6px;
+    font-size: 14px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.date-report-field input:focus {
+    outline: none;
+    border-color: #e85d04;
+}
+
+.date-report-form button {
+    border: none;
+    cursor: pointer;
+    min-height: 42px;
+}
+
+.date-report-error {
+    color: #dc3545;
+    background-color: #f8d7da;
+    padding: 12px;
+    border-radius: 6px;
+    margin-top: 20px;
+}
+
+.date-report-result-title {
+    margin-top: 30px;
+    margin-bottom: 15px;
+    color: #333333;
+}
+
+@media (max-width: 600px) {
+
+    .date-report-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .date-report-field {
+        width: 100%;
+    }
+
+}
+

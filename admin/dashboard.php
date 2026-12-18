@@ -123,14 +123,15 @@ if ($statusResult) {
     <header>
         <div class="logo">Foodie Admin</div>
 
-        <nav>
+    <nav>
     <a href="dashboard.php">Dashboard</a>
     <a href="foods/foods.php">Foods</a>
     <a href="categories/categories.php">Categories</a>
     <a href="orders/orders.php">Orders</a>
     <a href="coupons/coupons.php">Coupons</a>
     <a href="../../auth/logout.php">Logout</a>
-</nav>
+    <a href="reports/reports.php">Reports</a>
+    </nav>
     </header>
 
     <!-- ========================================
@@ -217,6 +218,18 @@ if ($statusResult) {
                     <span class="dashboard-nav-icon">⭐</span>
                     <h3>Manage Reviews</h3>
                     <p>View and manage customer reviews.</p>
+                </a>
+
+                <a href="reports.php" class="dashboard-nav-card">
+
+                    <div class="dashboard-nav-icon">
+                        📊
+                    </div>
+
+                    <h3>Reports & Analytics</h3>
+
+                    <p>View sales, revenue, orders and food performance.</p>
+
                 </a>
 
             </div>
