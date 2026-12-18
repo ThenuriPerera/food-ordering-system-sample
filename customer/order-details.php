@@ -1,13 +1,9 @@
 <?php
 
-session_start();
+require_once __DIR__ . "/../includes/auth.php";
+requireCustomer();
 
 require_once "../config/db.php";
-
-if (!isset($_SESSION["user_id"])) {
-    header("Location: ../auth/login.php");
-    exit;
-}
 
 $orderId = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
 
@@ -76,7 +72,10 @@ $itemsResult = mysqli_stmt_get_result($itemsStmt);
         <a href="../menu.html">Menu</a>
         <a href="orders.php">My Orders</a>
         <a href="../auth/profile.php">Profile</a>
-        <a href="../auth/logout.php">Logout</a>
+        <form class="logout-form" method="POST" action="../auth/logout.php">
+            <input type="hidden" name="csrf_token" value="<?= e(generateCSRFToken()) ?>">
+            <button class="logout-button" type="submit">Logout</button>
+        </form>
     </nav>
 </header>
 

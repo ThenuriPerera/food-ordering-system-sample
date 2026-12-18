@@ -4,20 +4,24 @@ require_once "../includes/auth.php";
 requireCustomer();
 
 require_once "../config/db.php";
+require_once __DIR__ . "/../includes/functions.php";
 
 $userId = $_SESSION["user_id"];
 $message = "";
 
 // Submit a review
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    verifyCSRFToken();
 
     $foodId = filter_input(INPUT_POST, "food_id", FILTER_VALIDATE_INT);
     $rating = filter_input(INPUT_POST, "rating", FILTER_VALIDATE_INT);
-    $comment = trim($_POST["comment"] ?? "");
+    $comment = isset($_POST["comment"]) && is_string($_POST["comment"])
+        ? trim($_POST["comment"])
+        : "";
 
     if (!$foodId || $foodId < 1) {
         $message = "Please select a valid food item.";
-    } elseif (!$rating || $rating < 1 || $rating > 5) {
+    } elseif (!$rating || $rating < 1 || $rating > 5 || strlen($comment) > 2000) {
         $message = "Please select a rating between 1 and 5.";
     } else {
 
@@ -191,6 +195,7 @@ $ratingResult = $conn->query($ratingSql);
         <h2>Write a Review</h2>
 
         <form method="POST">
+            <input type="hidden" name="csrf_token" value="<?= e(generateCSRFToken()) ?>">
 
             <label for="food_id">Select Food</label>
 
@@ -314,6 +319,7 @@ $ratingResult = $conn->query($ratingSql);
 
                 <form action="delete-review.php" method="POST"
                       onsubmit="return confirm('Are you sure you want to delete this review?');">
+                    <input type="hidden" name="csrf_token" value="<?= e(generateCSRFToken()) ?>">
 
                     <input type="hidden" name="review_id"
                           value="<?php echo (int)$review["id"]; ?>">

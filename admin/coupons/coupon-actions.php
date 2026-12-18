@@ -4,12 +4,15 @@ require_once "../../includes/auth.php";
 requireAdmin();
 
 require_once "../../config/db.php";
+require_once __DIR__ . "/../../includes/functions.php";
 
 // Accept POST requests only
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: coupons.php");
     exit;
 }
+
+verifyCSRFToken();
 
 $couponId = filter_input(INPUT_POST, "coupon_id", FILTER_VALIDATE_INT);
 $action = $_POST["action"] ?? "";

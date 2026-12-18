@@ -4,23 +4,31 @@ require_once "../../includes/auth.php";
 requireAdmin();
 
 require_once "../../config/db.php";
+require_once __DIR__ . "/../../includes/functions.php";
 
 $message = "";
 $messageType = "success";
 
 // Create a new coupon
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    verifyCSRFToken();
 
-    $code = strtoupper(trim($_POST["code"] ?? ""));
+    $code = isset($_POST["code"]) && is_string($_POST["code"])
+        ? strtoupper(trim($_POST["code"]))
+        : "";
     $discount = filter_input(INPUT_POST, "discount", FILTER_VALIDATE_FLOAT);
-    $discountType = $_POST["discount_type"] ?? "";
-    $expiryDate = $_POST["expiry_date"] ?? "";
+    $discountType = isset($_POST["discount_type"]) && is_string($_POST["discount_type"])
+        ? $_POST["discount_type"]
+        : "";
+    $expiryDate = isset($_POST["expiry_date"]) && is_string($_POST["expiry_date"])
+        ? $_POST["expiry_date"]
+        : "";
 
     if ($code === "" || strlen($code) > 50) {
         $message = "Please enter a valid coupon code.";
         $messageType = "error";
 
-    } elseif ($discount === false || $discount <= 0) {
+    } elseif ($discount === false || $discount <= 0 || $discount > 99999999.99) {
         $message = "Please enter a valid discount amount.";
         $messageType = "error";
 
@@ -33,8 +41,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $messageType = "error";
 
     } elseif (
-        !DateTime::createFromFormat("Y-m-d", $expiryDate) ||
-        DateTime::createFromFormat("Y-m-d", $expiryDate)->format("Y-m-d") !== $expiryDate
+        !($date = DateTime::createFromFormat("!Y-m-d", $expiryDate)) ||
+        $date->format("Y-m-d") !== $expiryDate
     ) {
         $message = "Please enter a valid expiry date.";
         $messageType = "error";
@@ -205,6 +213,7 @@ $coupons = $conn->query($sql);
         <h2>Create New Coupon</h2>
 
         <form method="POST">
+            <input type="hidden" name="csrf_token" value="<?= e(generateCSRFToken()) ?>">
 
             <label for="code">Coupon Code</label>
 
@@ -288,6 +297,7 @@ $coupons = $conn->query($sql);
 
                 <form action="coupon-actions.php" method="POST"
                     style="display:inline;">
+                    <input type="hidden" name="csrf_token" value="<?= e(generateCSRFToken()) ?>">
 
                     <input type="hidden" name="coupon_id"
                         value="<?php echo (int)$coupon["id"]; ?>">
@@ -309,6 +319,7 @@ $coupons = $conn->query($sql);
                 <form action="coupon-actions.php" method="POST"
                     style="display:inline;"
                     onsubmit="return confirm('Are you sure you want to delete this coupon?');">
+                    <input type="hidden" name="csrf_token" value="<?= e(generateCSRFToken()) ?>">
 
                     <input type="hidden" name="coupon_id"
                         value="<?php echo (int)$coupon["id"]; ?>">

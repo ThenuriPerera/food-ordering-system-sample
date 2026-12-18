@@ -1,7 +1,8 @@
 
 <?php
 
-session_start();
+require_once __DIR__ . "/../includes/auth.php";
+require_once __DIR__ . "/../includes/functions.php";
 
 require_once __DIR__ . "/../config/db.php";
 require_once __DIR__ . "/../config/stripe_api.php";
@@ -11,6 +12,7 @@ if (!isset($_SESSION["user_id"])) {
     header("Location: ../auth/login.php");
     exit;
 }
+requireCustomer();
 
 // Accept POST only
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
@@ -19,20 +21,23 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 }
 
 // Verify CSRF token
-if (
-    !isset($_POST["csrf_token"], $_SESSION["csrf_token"]) ||
-    !hash_equals($_SESSION["csrf_token"], $_POST["csrf_token"])
-) {
-    die("Invalid request. Please refresh and try again.");
-}
+verifyCSRFToken();
 
 // Get customer information
 $userId = (int) $_SESSION["user_id"];
 
-$customerName = trim($_POST["customer_name"] ?? "");
-$phone = trim($_POST["phone"] ?? "");
-$address = trim($_POST["address"] ?? "");
-$couponCode = strtoupper(trim($_POST["coupon_code"] ?? ""));
+$customerName = isset($_POST["customer_name"]) && is_string($_POST["customer_name"])
+    ? trim($_POST["customer_name"])
+    : "";
+$phone = isset($_POST["phone"]) && is_string($_POST["phone"])
+    ? trim($_POST["phone"])
+    : "";
+$address = isset($_POST["address"]) && is_string($_POST["address"])
+    ? trim($_POST["address"])
+    : "";
+$couponCode = isset($_POST["coupon_code"]) && is_string($_POST["coupon_code"])
+    ? strtoupper(trim($_POST["coupon_code"]))
+    : "";
 
 if (
     $customerName === "" ||

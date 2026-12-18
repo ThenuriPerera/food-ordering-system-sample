@@ -1,6 +1,6 @@
 <?php
 
-session_start();
+require_once __DIR__ . "/../../includes/auth.php";
 
 require_once "../../config/db.php";
 
@@ -186,8 +186,12 @@ $dateError = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "GET" && isset($_GET["filter_dates"])) {
 
-    $startDate = $_GET["start_date"] ?? "";
-    $endDate = $_GET["end_date"] ?? "";
+    $startDate = isset($_GET["start_date"]) && is_string($_GET["start_date"])
+        ? $_GET["start_date"]
+        : "";
+    $endDate = isset($_GET["end_date"]) && is_string($_GET["end_date"])
+        ? $_GET["end_date"]
+        : "";
 
     // Validate date format
     $start = DateTime::createFromFormat("!Y-m-d", $startDate);
@@ -296,8 +300,14 @@ if ($statusResult) {
 // 13. ANALYTICS REPORT FILTER
 // ========================================
 
-$analyticsStartDate = $_GET["analytics_start_date"] ?? "";
-$analyticsEndDate = $_GET["analytics_end_date"] ?? "";
+$analyticsStartDate = isset($_GET["analytics_start_date"]) &&
+    is_string($_GET["analytics_start_date"])
+        ? $_GET["analytics_start_date"]
+        : "";
+$analyticsEndDate = isset($_GET["analytics_end_date"]) &&
+    is_string($_GET["analytics_end_date"])
+        ? $_GET["analytics_end_date"]
+        : "";
 
 $analyticsDateCondition = "";
 $analyticsFilterError = "";
@@ -332,19 +342,8 @@ if ($analyticsStartDate !== "" || $analyticsEndDate !== "") {
 
     } else {
 
-        $safeStartDate = mysqli_real_escape_string(
-            $conn,
-            $analyticsStartDate
-        );
-
-        $safeEndDate = mysqli_real_escape_string(
-            $conn,
-            $analyticsEndDate
-        );
-
         $analyticsDateCondition = "
-            AND DATE(o.created_at)
-            BETWEEN '$safeStartDate' AND '$safeEndDate'
+            AND DATE(o.created_at) BETWEEN ? AND ?
         ";
     }
 }
@@ -369,16 +368,33 @@ $bestSellingQuery = "
     LIMIT 5
 ";
 
-$bestSellingResult = mysqli_query($conn, $bestSellingQuery);
+$bestSellingStmt = mysqli_prepare($conn, $bestSellingQuery);
 
-if ($bestSellingResult) {
+if (!$bestSellingStmt) {
+    die("Unable to prepare the best-selling report.");
+}
+
+if ($analyticsDateCondition !== "") {
+    mysqli_stmt_bind_param(
+        $bestSellingStmt,
+        "ss",
+        $analyticsStartDate,
+        $analyticsEndDate
+    );
+}
+
+if (mysqli_stmt_execute($bestSellingStmt)) {
+    $bestSellingResult = mysqli_stmt_get_result($bestSellingStmt);
 
     while ($row = mysqli_fetch_assoc($bestSellingResult)) {
         $bestSellingFoods[] = $row;
     }
 
     mysqli_free_result($bestSellingResult);
+} else {
+    die("Unable to load the best-selling report.");
 }
+mysqli_stmt_close($bestSellingStmt);
 // ========================================
 // 12. CATEGORY-WISE SALES REPORT
 // ========================================
@@ -399,16 +415,33 @@ $categorySalesQuery = "
     ORDER BY total_sales DESC
 ";
 
-$categorySalesResult = mysqli_query($conn, $categorySalesQuery);
+$categorySalesStmt = mysqli_prepare($conn, $categorySalesQuery);
 
-if ($categorySalesResult) {
+if (!$categorySalesStmt) {
+    die("Unable to prepare the category sales report.");
+}
+
+if ($analyticsDateCondition !== "") {
+    mysqli_stmt_bind_param(
+        $categorySalesStmt,
+        "ss",
+        $analyticsStartDate,
+        $analyticsEndDate
+    );
+}
+
+if (mysqli_stmt_execute($categorySalesStmt)) {
+    $categorySalesResult = mysqli_stmt_get_result($categorySalesStmt);
 
     while ($row = mysqli_fetch_assoc($categorySalesResult)) {
         $categorySales[] = $row;
     }
 
     mysqli_free_result($categorySalesResult);
+} else {
+    die("Unable to load the category sales report.");
 }
+mysqli_stmt_close($categorySalesStmt);
 
 ?>
 
@@ -442,7 +475,10 @@ if ($categorySalesResult) {
             <a href="../coupons.php">Coupons</a>
             <a href="../reviews.php">Reviews</a>
             <a href="reports.php">Reports</a>
-            <a href="../../auth/logout.php">Logout</a>
+            <form class="logout-form" method="POST" action="../../auth/logout.php">
+                <input type="hidden" name="csrf_token" value="<?= e(generateCSRFToken()) ?>">
+                <button class="logout-button" type="submit">Logout</button>
+            </form>
         </nav>
 
     </header>

@@ -1,6 +1,7 @@
 <?php
 
-session_start();
+require_once __DIR__ . "/../../includes/auth.php";
+requireAdmin();
 
 require_once "../../config/db.php";
 
@@ -76,7 +77,10 @@ if (!$result) {
         <a href="../../index.php">Home</a>
         <a href="foods.php">Manage Foods</a>
         <a href="../../auth/profile.php">Profile</a>
-        <a href="../../auth/logout.php">Logout</a>
+        <form class="logout-form" method="POST" action="../../auth/logout.php">
+            <input type="hidden" name="csrf_token" value="<?= e(generateCSRFToken()) ?>">
+            <button class="logout-button" type="submit">Logout</button>
+        </form>
     </nav>
 
 </header>

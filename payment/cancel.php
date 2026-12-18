@@ -1,11 +1,12 @@
 <?php
 
-session_start();
+require_once __DIR__ . "/../includes/auth.php";
 
 if (!isset($_SESSION["user_id"])) {
     header("Location: ../auth/login.php");
     exit;
 }
+requireCustomer();
 
 $orderId = filter_input(INPUT_GET, "order_id", FILTER_VALIDATE_INT);
 

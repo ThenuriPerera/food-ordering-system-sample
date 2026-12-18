@@ -1,6 +1,7 @@
 <?php
 
-session_start();
+require_once __DIR__ . "/../includes/auth.php";
+require_once __DIR__ . "/../includes/functions.php";
 
 require_once "../config/db.php";
 
@@ -13,8 +14,10 @@ $message = "";
 $messageType = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $email = trim($_POST["email"] ?? "");
-    $password = $_POST["password"] ?? "";
+    verifyCSRFToken();
+
+    $email = isset($_POST["email"]) && is_string($_POST["email"]) ? trim($_POST["email"]) : "";
+    $password = isset($_POST["password"]) && is_string($_POST["password"]) ? $_POST["password"] : "";
 
     if ($email === "" || $password === "") {
         $message = "Please enter your email and password.";
@@ -42,6 +45,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     $message = "This account does not have admin access.";
                     $messageType = "error";
                 } else {
+                    session_regenerate_id(true);
+
+                    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
                     $_SESSION["user_id"] = (int) $user["id"];
                     $_SESSION["user_name"] = $user["name"];
                     $_SESSION["user_email"] = $user["email"];
@@ -97,6 +103,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <?php endif; ?>
 
         <form method="POST" action="login.php">
+            <input type="hidden" name="csrf_token" value="<?= e(generateCSRFToken()) ?>">
+
             <div class="form-group">
                 <label for="email">Email</label>
                 <input type="email" id="email" name="email" placeholder="Enter admin email" required>

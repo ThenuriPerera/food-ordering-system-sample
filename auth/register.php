@@ -1,17 +1,20 @@
 <?php
 
+require_once __DIR__ . "/../includes/auth.php";
+require_once __DIR__ . "/../includes/functions.php";
 require_once "../config/db.php";
 
 $message = "";
 $messageType = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    verifyCSRFToken();
 
     // Get form data
-    $name = trim($_POST["name"] ?? "");
-    $email = trim($_POST["email"] ?? "");
-    $phone = trim($_POST["phone"] ?? "");
-    $password = $_POST["password"] ?? "";
+    $name = isset($_POST["name"]) && is_string($_POST["name"]) ? trim($_POST["name"]) : "";
+    $email = isset($_POST["email"]) && is_string($_POST["email"]) ? trim($_POST["email"]) : "";
+    $phone = isset($_POST["phone"]) && is_string($_POST["phone"]) ? trim($_POST["phone"]) : "";
+    $password = isset($_POST["password"]) && is_string($_POST["password"]) ? $_POST["password"] : "";
 
     // 1. Check empty fields
     if ($name === "" || $email === "" || $phone === "" || $password === "") {
@@ -30,11 +33,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     // 3. Check password length
-    elseif (strlen($password) < 6) {
+    elseif (strlen($password) < 8) {
 
-        $message = "Password must be at least 6 characters.";
+        $message = "Password must be at least 8 characters.";
         $messageType = "error";
 
+    }
+    elseif (strlen($name) > 100 || strlen($email) > 100 || strlen($phone) > 20) {
+        $message = "Please enter valid registration information.";
+        $messageType = "error";
     }
 
     else {
@@ -188,6 +195,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             method="POST"
             action="register.php">
 
+            <input type="hidden" name="csrf_token" value="<?= e(generateCSRFToken()) ?>">
+
 
             <!-- Name -->
 
@@ -202,7 +211,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     id="name"
                     name="name"
                     placeholder="Enter your name"
-                    value="<?= htmlspecialchars($_POST["name"] ?? "") ?>"
+                    value="<?= htmlspecialchars(
+                        isset($_POST["name"]) && is_string($_POST["name"])
+                            ? $_POST["name"]
+                            : ""
+                    ) ?>"
                     required>
 
             </div>
@@ -221,7 +234,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     id="email"
                     name="email"
                     placeholder="Enter your email"
-                    value="<?= htmlspecialchars($_POST["email"] ?? "") ?>"
+                    value="<?= htmlspecialchars(
+                        isset($_POST["email"]) && is_string($_POST["email"])
+                            ? $_POST["email"]
+                            : ""
+                    ) ?>"
                     required>
 
             </div>
@@ -240,7 +257,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     id="phone"
                     name="phone"
                     placeholder="Enter your phone number"
-                    value="<?= htmlspecialchars($_POST["phone"] ?? "") ?>"
+                    value="<?= htmlspecialchars(
+                        isset($_POST["phone"]) && is_string($_POST["phone"])
+                            ? $_POST["phone"]
+                            : ""
+                    ) ?>"
                     required>
 
             </div>

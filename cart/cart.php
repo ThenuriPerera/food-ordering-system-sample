@@ -1,8 +1,9 @@
 <?php
 
-session_start();
+require_once __DIR__ . "/../includes/auth.php";
 
 require_once "../config/db.php";
+require_once __DIR__ . "/../includes/functions.php";
 
 // Initialize the shopping cart
 if (!isset($_SESSION["cart"])) {
@@ -128,6 +129,7 @@ foreach ($_SESSION["cart"] as $foodId => $quantity) {
                                 <td>
                                     <form action="remove.php" method="POST"
                                         onsubmit="return confirm('Remove this item from your cart?');">
+                                        <input type="hidden" name="csrf_token" value="<?= e(generateCSRFToken()) ?>">
 
                                         <input
                                             type="hidden"
@@ -145,6 +147,7 @@ foreach ($_SESSION["cart"] as $foodId => $quantity) {
 
                                 <td>
                                      <form action="update.php" method="POST">
+                                        <input type="hidden" name="csrf_token" value="<?= e(generateCSRFToken()) ?>">
                                         <input
                                             type="hidden"
                                             name="food_id"

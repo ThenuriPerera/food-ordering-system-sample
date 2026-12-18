@@ -1,6 +1,7 @@
 <?php
 
-session_start();
+require_once __DIR__ . "/../includes/auth.php";
+require_once __DIR__ . "/../includes/functions.php";
 
 require_once "../config/db.php";
 
@@ -15,10 +16,11 @@ $message = "";
 $messageType = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    verifyCSRFToken();
 
     // Get form data
-    $email = trim($_POST["email"] ?? "");
-    $password = $_POST["password"] ?? "";
+    $email = isset($_POST["email"]) && is_string($_POST["email"]) ? trim($_POST["email"]) : "";
+    $password = isset($_POST["password"]) && is_string($_POST["password"]) ? $_POST["password"] : "";
 
     // Check empty fields
     if ($email === "" || $password === "") {
@@ -64,7 +66,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             // Verify password
             if (password_verify($password, $user["password"])) {
 
+                session_regenerate_id(true);
+
                 // Store user information in session
+                $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
                 $_SESSION["user_id"] = $user["id"];
                 $_SESSION["user_name"] = $user["name"];
                 $_SESSION["user_email"] = $user["email"];
@@ -182,6 +187,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             id="loginForm"
             method="POST"
             action="login.php">
+
+            <input type="hidden" name="csrf_token" value="<?= e(generateCSRFToken()) ?>">
 
             <?php if ($next === "checkout" || ($next === "success" && $nextOrderId !== null)): ?>
                 <input type="hidden" name="next" value="<?= htmlspecialchars($next) ?>">

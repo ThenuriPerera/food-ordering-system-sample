@@ -4,6 +4,7 @@ require_once "../includes/auth.php";
 requireCustomer();
 
 require_once "../config/db.php";
+require_once __DIR__ . "/../includes/functions.php";
 
 $userId = $_SESSION["user_id"];
 
@@ -35,11 +36,14 @@ $message = "";
 
 // Update review
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    verifyCSRFToken();
 
     $rating = filter_input(INPUT_POST, "rating", FILTER_VALIDATE_INT);
-    $comment = trim($_POST["comment"] ?? "");
+    $comment = isset($_POST["comment"]) && is_string($_POST["comment"])
+        ? trim($_POST["comment"])
+        : "";
 
-    if (!$rating || $rating < 1 || $rating > 5) {
+    if (!$rating || $rating < 1 || $rating > 5 || strlen($comment) > 2000) {
         $message = "Please select a rating between 1 and 5.";
     } else {
 
@@ -88,6 +92,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <?php endif; ?>
 
     <form method="POST">
+        <input type="hidden" name="csrf_token" value="<?= e(generateCSRFToken()) ?>">
 
         <label for="rating">Rating</label>
 

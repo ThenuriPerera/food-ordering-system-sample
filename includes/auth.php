@@ -3,8 +3,23 @@
 
 // Start session if it has not already started
 if (session_status() === PHP_SESSION_NONE) {
+    ini_set("session.use_strict_mode", "1");
+    ini_set("session.use_only_cookies", "1");
+
+    session_set_cookie_params([
+        "lifetime" => 0,
+        "path" => "/",
+        "domain" => "",
+        "secure" => !empty($_SERVER["HTTPS"]) &&
+            $_SERVER["HTTPS"] !== "off",
+        "httponly" => true,
+        "samesite" => "Lax"
+    ]);
+
     session_start();
 }
+
+require_once __DIR__ . "/functions.php";
 
 // Check whether the user is logged in
 function requireLogin()
@@ -28,7 +43,7 @@ function requireCustomer()
 {
     requireLogin();
 
-    if ($_SESSION["user_role"] !== "customer") {
+    if (($_SESSION["user_role"] ?? "") !== "customer") {
         header("Location: ../index.php");
         exit;
     }
@@ -39,7 +54,7 @@ function requireAdmin()
 {
     requireLogin();
 
-    if ($_SESSION["user_role"] !== "admin") {
+    if (($_SESSION["user_role"] ?? "") !== "admin") {
         header("Location: ../index.php");
         exit;
     }

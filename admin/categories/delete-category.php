@@ -1,6 +1,6 @@
 <?php
 
-session_start();
+require_once __DIR__ . "/../../includes/auth.php";
 
 require_once "../../config/db.php";
 
@@ -29,6 +29,7 @@ if (
     !is_string($submittedToken) ||
     !hash_equals($sessionToken, $submittedToken)
 ) {
+    http_response_code(403);
     exit("Invalid security token. Please go back and try again.");
 }
 

@@ -1,7 +1,7 @@
 
 <?php
 
-session_start();
+require_once __DIR__ . "/../../includes/auth.php";
 
 if (!isset($_SESSION["user_id"]) || ($_SESSION["user_role"] ?? "") !== "admin") {
     header("Location: ../login.php");
@@ -83,7 +83,10 @@ if (!$result) {
         <a href="../foods/foods.php">Manage Foods</a>
         <a href="categories.php">Manage Categories</a>
         <a href="../../auth/profile.php">Profile</a>
-        <a href="../../auth/logout.php">Logout</a>
+        <form class="logout-form" method="POST" action="../../auth/logout.php">
+            <input type="hidden" name="csrf_token" value="<?= e(generateCSRFToken()) ?>">
+            <button class="logout-button" type="submit">Logout</button>
+        </form>
     </nav>
 </header>
 

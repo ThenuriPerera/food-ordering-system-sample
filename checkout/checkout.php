@@ -1,6 +1,7 @@
 <?php
 
-session_start();
+require_once __DIR__ . "/../includes/auth.php";
+require_once __DIR__ . "/../includes/functions.php";
 
 require_once __DIR__ . "/../config/db.php";
 
@@ -9,6 +10,7 @@ if (!isset($_SESSION["user_id"])) {
     header("Location: ../auth/login.php?next=checkout");
     exit;
 }
+requireCustomer();
 
 if (empty($_SESSION["cart"])) {
     header("Location: ../cart/cart.php?error=empty");
@@ -62,118 +64,100 @@ $error = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["place_order"])) {
 
-    // Validate CSRF token
-    if (
-        !isset($_POST["csrf_token"]) ||
-        !hash_equals($_SESSION["csrf_token"], $_POST["csrf_token"])
-    ) {
-        $error = "Invalid request. Please try again.";
+    verifyCSRFToken();
+
+    // Get customer information
+    $phone = isset($_POST["phone"]) && is_string($_POST["phone"])
+        ? trim($_POST["phone"])
+        : "";
+    $address = isset($_POST["address"]) && is_string($_POST["address"])
+        ? trim($_POST["address"])
+        : "";
+
+    // Validate customer information
+    if ($phone === "" || $address === "") {
+        $error = "Please fill in all delivery information.";
+    } elseif (strlen($phone) > 50) {
+        $error = "Phone number must not exceed 50 characters.";
+    } elseif (strlen($address) > 255) {
+        $error = "Delivery address must not exceed 255 characters.";
     } else {
+        // Recalculate cart information before saving
+        $cartData = getCheckoutItems($conn);
+        $cartItems = $cartData["items"];
+        $totalPrice = $cartData["total"];
 
-        // Get customer information
-        $phone = trim($_POST["phone"] ?? "");
-        $address = trim($_POST["address"] ?? "");
-
-        // Validate customer information
-        if ($phone === "" || $address === "") {
-            $error = "Please fill in all delivery information.";
-        } elseif (strlen($phone) > 50) {
-            $error = "Phone number must not exceed 50 characters.";
-        } elseif (strlen($address) > 255) {
-            $error = "Delivery address must not exceed 255 characters.";
+        if (empty($cartItems)) {
+            $error = "Your cart is empty or contains unavailable food items.";
         } else {
+            mysqli_begin_transaction($conn);
 
-            // Recalculate cart information before saving
-            $cartData = getCheckoutItems($conn);
-            $cartItems = $cartData["items"];
-            $totalPrice = $cartData["total"];
+            try {
+                $userId = (int) $_SESSION["user_id"];
+                $status = "Pending";
 
-            if (empty($cartItems)) {
-                $error = "Your cart is empty or contains unavailable food items.";
-            } else {
+                $stmt = mysqli_prepare(
+                    $conn,
+                    "INSERT INTO orders
+                    (user_id, total_amount, status, address, phone)
+                    VALUES (?, ?, ?, ?, ?)"
+                );
 
-                // Start database transaction
-                mysqli_begin_transaction($conn);
+                mysqli_stmt_bind_param(
+                    $stmt,
+                    "idsss",
+                    $userId,
+                    $totalPrice,
+                    $status,
+                    $address,
+                    $phone
+                );
 
-                try {
+                if (!mysqli_stmt_execute($stmt)) {
+                    throw new Exception("Could not save order.");
+                }
 
-                    // 6. Save order information
-                    $userId = (int) $_SESSION["user_id"];
-                    $status = "Pending";
+                $orderId = mysqli_insert_id($conn);
+                mysqli_stmt_close($stmt);
 
-                    $stmt = mysqli_prepare(
-                        $conn,
-                        "INSERT INTO orders
-                        (user_id, total_amount, status, address, phone)
-                        VALUES (?, ?, ?, ?, ?)"
-                    );
+                $itemStmt = mysqli_prepare(
+                    $conn,
+                    "INSERT INTO order_items
+                    (order_id, food_id, quantity, price)
+                    VALUES (?, ?, ?, ?)"
+                );
+
+                foreach ($cartItems as $item) {
+                    $foodId = (int) $item["id"];
+                    $quantity = (int) $item["quantity"];
+                    $price = (float) $item["price"];
 
                     mysqli_stmt_bind_param(
-                        $stmt,
-                        "idsss",
-                        $userId,
-                        $totalPrice,
-                        $status,
-                        $address,
-                        $phone
+                        $itemStmt,
+                        "iiid",
+                        $orderId,
+                        $foodId,
+                        $quantity,
+                        $price
                     );
 
-                    if (!mysqli_stmt_execute($stmt)) {
-                        throw new Exception("Could not save order.");
+                    if (!mysqli_stmt_execute($itemStmt)) {
+                        throw new Exception("Could not save order items.");
                     }
-
-                    $orderId = mysqli_insert_id($conn);
-                    mysqli_stmt_close($stmt);
-
-                    // 7. Save order items
-                    $itemStmt = mysqli_prepare(
-                        $conn,
-                        "INSERT INTO order_items
-                        (order_id, food_id, quantity, price)
-                        VALUES (?, ?, ?, ?)"
-                    );
-
-                    foreach ($cartItems as $item) {
-                        $foodId = (int) $item["id"];
-                        $quantity = (int) $item["quantity"];
-                        $price = (float) $item["price"];
-
-                        mysqli_stmt_bind_param(
-                            $itemStmt,
-                            "iiid",
-                            $orderId,
-                            $foodId,
-                            $quantity,
-                            $price
-                        );
-
-                        if (!mysqli_stmt_execute($itemStmt)) {
-                            throw new Exception("Could not save order items.");
-                        }
-                    }
-
-                    mysqli_stmt_close($itemStmt);
-
-                    // 8. Commit transaction
-                    mysqli_commit($conn);
-
-                    // Clear cart after successful order
-                    $_SESSION["cart"] = [];
-
-                    // Generate a new CSRF token
-                    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
-
-                    // Redirect to order confirmation
-                    header("Location: success.php?order_id=" . $orderId);
-                    exit;
-
-                } catch (Exception $e) {
-
-                    // Undo database changes if an error occurs
-                    mysqli_rollback($conn);
-
-                    $error = "Unable to place your order. Please try again.";
                 }
+
+                mysqli_stmt_close($itemStmt);
+                mysqli_commit($conn);
+
+                $_SESSION["cart"] = [];
+                $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+
+                header("Location: success.php?order_id=" . $orderId);
+                exit;
+            } catch (Exception $e) {
+                mysqli_rollback($conn);
+                error_log("Checkout order failed: " . $e->getMessage());
+                $error = "Unable to place your order. Please try again.";
             }
         }
     }
@@ -288,7 +272,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["place_order"])) {
                 name="phone"
                 maxlength="50"
                 required
-                value="<?= htmlspecialchars($_POST["phone"] ?? "") ?>"
+                value="<?= htmlspecialchars(
+                    isset($_POST["phone"]) && is_string($_POST["phone"])
+                        ? $_POST["phone"]
+                        : ""
+                ) ?>"
             >
 
             <label for="address">Delivery Address:</label>

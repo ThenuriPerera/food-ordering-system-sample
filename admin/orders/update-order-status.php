@@ -1,6 +1,6 @@
 <?php
 
-session_start();
+require_once __DIR__ . "/../../includes/auth.php";
 
 require_once "../../config/db.php";
 
@@ -25,7 +25,9 @@ if (
 }
 
 $orderId = filter_input(INPUT_POST, "order_id", FILTER_VALIDATE_INT);
-$status = trim($_POST["status"] ?? "");
+$status = isset($_POST["status"]) && is_string($_POST["status"])
+    ? trim($_POST["status"])
+    : "";
 
 $allowedStatuses = [
     "Pending",

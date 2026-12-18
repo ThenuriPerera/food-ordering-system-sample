@@ -1,18 +1,20 @@
 <?php
 
-session_start();
+require_once __DIR__ . "/../includes/auth.php";
 
 require_once "../config/db.php";
-
-// Initialize the cart if it does not exist
-if (!isset($_SESSION["cart"])) {
-    $_SESSION["cart"] = [];
-}
+require_once __DIR__ . "/../includes/functions.php";
 
 // Accept POST requests only
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: ../menu.html");
     exit;
+}
+
+verifyCSRFToken();
+
+if (!isset($_SESSION["cart"])) {
+    $_SESSION["cart"] = [];
 }
 
 // Get food ID and quantity
@@ -29,7 +31,7 @@ $quantity = filter_input(
 );
 
 // Validate food ID and quantity
-if (!$foodId || $foodId < 1 || !$quantity || $quantity < 1) {
+if (!$foodId || $foodId < 1 || !$quantity || $quantity < 1 || $quantity > 99) {
     header("Location: ../menu.html?error=invalid");
     exit;
 }

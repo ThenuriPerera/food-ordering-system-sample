@@ -4,6 +4,7 @@ require_once "../../includes/auth.php";
 requireAdmin();
 
 require_once "../../config/db.php";
+require_once __DIR__ . "/../../includes/functions.php";
 
 $couponId = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
 
@@ -30,18 +31,25 @@ $message = "";
 
 // Update coupon
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    verifyCSRFToken();
 
-    $code = strtoupper(trim($_POST["code"] ?? ""));
+    $code = isset($_POST["code"]) && is_string($_POST["code"])
+        ? strtoupper(trim($_POST["code"]))
+        : "";
     $discount = filter_input(INPUT_POST, "discount", FILTER_VALIDATE_FLOAT);
-    $discountType = $_POST["discount_type"] ?? "";
-    $expiryDate = $_POST["expiry_date"] ?? "";
+    $discountType = isset($_POST["discount_type"]) && is_string($_POST["discount_type"])
+        ? $_POST["discount_type"]
+        : "";
+    $expiryDate = isset($_POST["expiry_date"]) && is_string($_POST["expiry_date"])
+        ? $_POST["expiry_date"]
+        : "";
 
     $date = DateTime::createFromFormat("!Y-m-d", $expiryDate);
 
     if ($code === "" || strlen($code) > 50) {
         $message = "Please enter a valid coupon code.";
 
-    } elseif ($discount === false || $discount <= 0) {
+    } elseif ($discount === false || $discount <= 0 || $discount > 99999999.99) {
         $message = "Please enter a valid discount.";
 
     } elseif (!in_array($discountType, ["percentage", "fixed"], true)) {
@@ -52,6 +60,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     } elseif (!$date || $date->format("Y-m-d") !== $expiryDate) {
         $message = "Please enter a valid expiry date.";
+
+    } elseif ($expiryDate < date("Y-m-d")) {
+        $message = "Expiry date cannot be in the past.";
 
     } else {
 
@@ -132,6 +143,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <?php endif; ?>
 
     <form method="POST">
+        <input type="hidden" name="csrf_token" value="<?= e(generateCSRFToken()) ?>">
 
         <label for="code">Coupon Code</label><br>
 

@@ -1,6 +1,8 @@
 <?php
 
+require_once __DIR__ . "/../../includes/auth.php";
 require_once "../../config/db.php";
+require_once __DIR__ . "/../../includes/functions.php";
 
 // Allow only logged-in administrators
 if (
@@ -24,23 +26,33 @@ if (!$categoryResult) {
 
 // Process the form when submitted
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    verifyCSRFToken();
 
-    $name = trim($_POST["name"] ?? "");
+    $name = isset($_POST["name"]) && is_string($_POST["name"])
+        ? trim($_POST["name"])
+        : "";
     $categoryId = filter_input(
         INPUT_POST,
         "category_id",
         FILTER_VALIDATE_INT
     );
-    $description = trim($_POST["description"] ?? "");
-    $priceInput = trim($_POST["price"] ?? "");
+    $description = isset($_POST["description"]) && is_string($_POST["description"])
+        ? trim($_POST["description"])
+        : "";
+    $priceInput = isset($_POST["price"]) && is_string($_POST["price"])
+        ? trim($_POST["price"])
+        : "";
+    $price = filter_var($priceInput, FILTER_VALIDATE_FLOAT);
 
     // Validate required fields
     if (
         $name === "" ||
+        strlen($name) > 100 ||
+        strlen($description) > 10000 ||
         !$categoryId ||
-        $priceInput === "" ||
-        !is_numeric($priceInput) ||
-        (float)$priceInput <= 0
+        $price === false ||
+        $price <= 0 ||
+        $price > 99999999.99
     ) {
         $message = "Please enter a food name, valid category, and price greater than zero.";
         $messageType = "error";
@@ -68,41 +80,44 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         } else {
 
-            // Insert the food item
-            $stmt = mysqli_prepare(
-                $conn,
-                "INSERT INTO foods
-                (category_id, name, description, price, image)
-                VALUES (?, ?, ?, ?, NULL)"
-            );
-
-            $price = (float)$priceInput;
-
-            mysqli_stmt_bind_param(
-                $stmt,
-                "issd",
-                $categoryId,
-                $name,
-                $description,
-                $price
-            );
-
-            if (mysqli_stmt_execute($stmt)) {
-
-                // Redirect to the food list after successful insertion
-                mysqli_stmt_close($stmt);
-                mysqli_stmt_close($categoryCheck);
-
-                header("Location: foods.php?added=1");
-                exit;
-
-            } else {
-
-                $message = "Unable to add the food. Please try again.";
+            try {
+                $imagePath = saveFoodImageUpload($_FILES["image"] ?? null);
+            } catch (RuntimeException $exception) {
+                $imagePath = null;
+                $message = $exception->getMessage();
                 $messageType = "error";
             }
 
-            mysqli_stmt_close($stmt);
+            if ($message === "") {
+                $stmt = mysqli_prepare(
+                    $conn,
+                    "INSERT INTO foods
+                    (category_id, name, description, price, image)
+                    VALUES (?, ?, ?, ?, ?)"
+                );
+
+                mysqli_stmt_bind_param(
+                    $stmt,
+                    "issds",
+                    $categoryId,
+                    $name,
+                    $description,
+                    $price,
+                    $imagePath
+                );
+
+                if (mysqli_stmt_execute($stmt)) {
+                    mysqli_stmt_close($stmt);
+                    mysqli_stmt_close($categoryCheck);
+                    header("Location: foods.php?added=1");
+                    exit;
+                }
+
+                deleteFoodImage($imagePath);
+                $message = "Unable to add the food. Please try again.";
+                $messageType = "error";
+                mysqli_stmt_close($stmt);
+            }
         }
 
         mysqli_stmt_close($categoryCheck);
@@ -137,7 +152,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <a href="../../index.php">Home</a>
         <a href="foods.php">Manage Foods</a>
         <a href="../../auth/profile.php">Profile</a>
-        <a href="../../auth/logout.php">Logout</a>
+        <form class="logout-form" method="POST" action="../../auth/logout.php">
+            <input type="hidden" name="csrf_token" value="<?= e(generateCSRFToken()) ?>">
+            <button class="logout-button" type="submit">Logout</button>
+        </form>
     </nav>
 </header>
 
@@ -155,7 +173,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             </div>
         <?php endif; ?>
 
-        <form method="POST" action="add-food.php">
+        <form method="POST" action="add-food.php" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="<?= e(generateCSRFToken()) ?>">
 
             <div class="form-group">
                 <label for="name">Food Name</label>
@@ -165,7 +184,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     id="name"
                     name="name"
                     maxlength="100"
-                    value="<?= htmlspecialchars($_POST["name"] ?? "") ?>"
+                    value="<?= htmlspecialchars(
+                        isset($_POST["name"]) && is_string($_POST["name"])
+                            ? $_POST["name"]
+                            : ""
+                    ) ?>"
                     placeholder="Enter food name"
                     required>
             </div>
@@ -184,7 +207,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                         <option
                             value="<?= (int)$category["id"] ?>"
-                            <?= (string)($_POST["category_id"] ?? "") === (string)$category["id"] ? "selected" : "" ?>>
+                            <?= isset($_POST["category_id"]) &&
+                                is_string($_POST["category_id"]) &&
+                                (string) $_POST["category_id"] === (string) $category["id"]
+                                    ? "selected"
+                                    : "" ?>>
 
                             <?= htmlspecialchars($category["name"]) ?>
 
@@ -202,7 +229,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     id="description"
                     name="description"
                     rows="4"
-                    placeholder="Describe the food"><?= htmlspecialchars($_POST["description"] ?? "") ?></textarea>
+                    placeholder="Describe the food"><?= htmlspecialchars(
+                        isset($_POST["description"]) && is_string($_POST["description"])
+                            ? $_POST["description"]
+                            : ""
+                    ) ?></textarea>
             </div>
 
             <div class="form-group">
@@ -214,9 +245,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     name="price"
                     min="0.01"
                     step="0.01"
-                    value="<?= htmlspecialchars($_POST["price"] ?? "") ?>"
+                    value="<?= htmlspecialchars(
+                        isset($_POST["price"]) && is_string($_POST["price"])
+                            ? $_POST["price"]
+                            : ""
+                    ) ?>"
                     placeholder="Enter price"
                     required>
+            </div>
+
+            <div class="form-group">
+                <label for="image">Food Image (optional)</label>
+                <input
+                    type="file"
+                    id="image"
+                    name="image"
+                    accept=".jpg,.jpeg,.png,.webp"
+                >
             </div>
 
             <button

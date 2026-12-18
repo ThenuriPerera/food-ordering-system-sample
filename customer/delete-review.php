@@ -4,11 +4,14 @@ require_once "../includes/auth.php";
 requireCustomer();
 
 require_once "../config/db.php";
+require_once __DIR__ . "/../includes/functions.php";
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: reviews.php");
     exit;
 }
+
+verifyCSRFToken();
 
 $userId = $_SESSION["user_id"];
 

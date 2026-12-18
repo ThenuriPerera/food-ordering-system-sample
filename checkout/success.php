@@ -1,6 +1,6 @@
 <?php
 
-session_start();
+require_once __DIR__ . "/../includes/auth.php";
 
 require_once "../config/db.php";
 
@@ -12,6 +12,7 @@ if (!isset($_SESSION["user_id"])) {
     );
     exit;
 }
+requireCustomer();
 
 // Get order ID
 $orderId = filter_input(INPUT_GET, "order_id", FILTER_VALIDATE_INT);

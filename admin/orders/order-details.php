@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . "/../../includes/auth.php";
 
 require_once "../../config/db.php";
 
@@ -99,7 +99,10 @@ $allowedStatuses = [
     <nav>
         <a href="../dashboard.php">Dashboard</a>
         <a href="orders.php">Orders</a>
-        <a href="../../auth/logout.php">Logout</a>
+        <form class="logout-form" method="POST" action="../../auth/logout.php">
+            <input type="hidden" name="csrf_token" value="<?= e(generateCSRFToken()) ?>">
+            <button class="logout-button" type="submit">Logout</button>
+        </form>
     </nav>
 </header>
 

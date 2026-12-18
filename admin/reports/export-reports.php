@@ -1,6 +1,6 @@
 <?php
 
-session_start();
+require_once __DIR__ . "/../../includes/auth.php";
 
 require_once "../../config/db.php";
 
@@ -14,8 +14,12 @@ if (
 }
 
 // Get date filters
-$startDate = $_GET["start_date"] ?? "";
-$endDate = $_GET["end_date"] ?? "";
+$startDate = isset($_GET["start_date"]) && is_string($_GET["start_date"])
+    ? $_GET["start_date"]
+    : "";
+$endDate = isset($_GET["end_date"]) && is_string($_GET["end_date"])
+    ? $_GET["end_date"]
+    : "";
 
 $whereCondition = "";
 $params = [];

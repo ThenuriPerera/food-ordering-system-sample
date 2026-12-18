@@ -1,6 +1,6 @@
 <?php
 
-session_start();
+require_once __DIR__ . "/../../includes/auth.php";
 
 if (!isset($_SESSION["user_id"]) || ($_SESSION["user_role"] ?? "") !== "admin") {
     header("Location: ../login.php");
@@ -61,10 +61,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         exit("Invalid security token. Please reload the form and try again.");
     }
 
-    $name = trim($_POST["name"] ?? "");
-    $description = trim($_POST["description"] ?? "");
+    $name = isset($_POST["name"]) && is_string($_POST["name"])
+        ? trim($_POST["name"])
+        : "";
+    $description = isset($_POST["description"]) && is_string($_POST["description"])
+        ? trim($_POST["description"])
+        : "";
 
-    if ($name === "") {
+    if ($name === "" || strlen($name) > 100 || strlen($description) > 10000) {
 
         $message = "Please enter a category name.";
         $messageType = "error";

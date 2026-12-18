@@ -1,6 +1,7 @@
 
 # Stripe secret configuration
 /config/stripe_config.php
+/config/db.local.php
 
 # Environment variables
 .env

@@ -104,7 +104,7 @@
             <form action="cart/add.php" method="POST">
                 <input type="hidden" name="food_id" value="1">
                 <input type="hidden" name="quantity" id="cartQuantity" value="1">
-                <button class="add-cart-button" type="submit">Add to Cart</button>
+                <button class="add-cart-button" type="submit" disabled>Add to Cart</button>
             </form>
 
 
@@ -142,6 +142,7 @@
     <!-- JAVASCRIPT -->
 
     <script src="assets/js/script.js"></script>
+    <script src="assets/js/cart-csrf.js"></script>
     <script>
         const quantity = document.getElementById("quantity");
         const cartQuantity = document.getElementById("cartQuantity");

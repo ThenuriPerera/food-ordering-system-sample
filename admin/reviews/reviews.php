@@ -1,8 +1,9 @@
 <?php
 
-session_start();
+require_once __DIR__ . "/../../includes/auth.php";
 
 require_once "../../config/db.php";
+require_once __DIR__ . "/../../includes/functions.php";
 
 // Check admin login
 if (!isset($_SESSION["user_id"]) || ($_SESSION["user_role"] ?? "") !== "admin") {
@@ -15,6 +16,7 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["user_role"] ?? "") !== "admin") 
 // ========================================
 
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["delete_review"])) {
+    verifyCSRFToken();
 
     $reviewId = filter_input(INPUT_POST, "review_id", FILTER_VALIDATE_INT);
 
@@ -100,7 +102,10 @@ unset($_SESSION["review_message"]);
             <a href="orders/orders.php">Orders</a>
             <a href="coupons.php">Coupons</a>
             <a href="reviews.php">Reviews</a>
-            <a href="../../auth/logout.php">Logout</a>
+            <form class="logout-form" method="POST" action="../../auth/logout.php">
+                <input type="hidden" name="csrf_token" value="<?= e(generateCSRFToken()) ?>">
+                <button class="logout-button" type="submit">Logout</button>
+            </form>
         </nav>
 
     </header>
@@ -178,6 +183,7 @@ unset($_SESSION["review_message"]);
                                         <form method="POST"
                                             action="reviews.php"
                                             onsubmit="return confirm('Are you sure you want to delete this review?');">
+                                            <input type="hidden" name="csrf_token" value="<?= e(generateCSRFToken()) ?>">
 
                                             <input
                                                 type="hidden"

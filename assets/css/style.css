@@ -80,6 +80,26 @@ nav a {
     transition: color 0.3s ease;
 }
 
+nav .logout-form {
+    margin: 0;
+}
+
+nav .logout-button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #333333;
+    font: inherit;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+nav .logout-button:hover {
+    color: #e85d04;
+}
+
 nav a:hover {
     color: #e85d04;
 }
@@ -602,6 +622,10 @@ footer > p {
     }
 
     nav a {
+        font-size: 14px;
+    }
+
+    nav .logout-button {
         font-size: 14px;
     }
 
