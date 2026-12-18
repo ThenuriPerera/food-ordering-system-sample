@@ -6,7 +6,7 @@ require_once "../config/db.php";
 
 // Check admin login
 if (!isset($_SESSION["user_id"]) || ($_SESSION["user_role"] ?? "") !== "admin") {
-    header("Location: ../../auth/login.php");
+    header("Location: login.php");
     exit;
 }
 
@@ -128,7 +128,7 @@ if ($statusResult) {
     <a href="foods/foods.php">Foods</a>
     <a href="categories/categories.php">Categories</a>
     <a href="orders/orders.php">Orders</a>
-    <a href="coupons.php">Coupons</a>
+    <a href="coupons/coupons.php">Coupons</a>
     <a href="../../auth/logout.php">Logout</a>
 </nav>
     </header>
@@ -183,34 +183,45 @@ if ($statusResult) {
 
             </div>
 
-            <!-- ========================================
-                 ADMIN MANAGEMENT LINKS
-            ======================================== -->
+            <!-- ADMIN QUICK NAVIGATION -->
 
-            <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-top: 24px;">
+            <h2 class="dashboard-section-title">Management</h2>
 
-            <a href="foods/foods.php" class="add-food-button">
-                Manage Foods
-            </a>
+            <div class="dashboard-navigation">
 
-            <a href="categories/categories.php" class="add-food-button">
-                Manage Categories
-            </a>
+                <a href="foods/foods.php" class="dashboard-nav-card">
+                    <span class="dashboard-nav-icon">🍔</span>
+                    <h3>Manage Foods</h3>
+                    <p>Add, edit and delete food items.</p>
+                </a>
 
-            <a href="orders/orders.php" class="add-food-button">
-                Manage Orders
-            </a>
+                <a href="categories/categories.php" class="dashboard-nav-card">
+                    <span class="dashboard-nav-icon">📂</span>
+                    <h3>Manage Categories</h3>
+                    <p>Organize food categories.</p>
+                </a>
 
-            <a href="coupons.php" class="add-food-button">
-                Manage Coupons
-            </a>
+                <a href="orders/orders.php" class="dashboard-nav-card">
+                    <span class="dashboard-nav-icon">📦</span>
+                    <h3>Manage Orders</h3>
+                    <p>View and update customer orders.</p>
+                </a>
 
-            <a href="reviews.php" class="add-food-button">
-                Manage Reviews
-            </a>
+                <a href="coupons.php" class="dashboard-nav-card">
+                    <span class="dashboard-nav-icon">🎟️</span>
+                    <h3>Manage Coupons</h3>
+                    <p>Create and manage discount coupons.</p>
+                </a>
 
-        </div>
+                <a href="reviews.php" class="dashboard-nav-card">
+                    <span class="dashboard-nav-icon">⭐</span>
+                    <h3>Manage Reviews</h3>
+                    <p>View and manage customer reviews.</p>
+                </a>
 
+            </div>
+
+            
             <!-- ========================================
                  RECENT ORDERS TABLE
             ======================================== -->

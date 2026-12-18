@@ -6,7 +6,7 @@ require_once "../../config/db.php";
 
 // Check admin login
 if (!isset($_SESSION["user_id"]) || ($_SESSION["user_role"] ?? "") !== "admin") {
-    header("Location: ../../auth/login.php");
+    header("Location: ../login.php");
     exit;
 }
 
@@ -82,7 +82,7 @@ unset($_SESSION["review_message"]);
 
     <title>Manage Reviews - Foodie</title>
 
-    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 
 <body>
@@ -107,9 +107,9 @@ unset($_SESSION["review_message"]);
 
     <!-- REVIEWS MANAGEMENT -->
 
-    <section class="food-management">
+    <section class="reviews-management">
 
-        <div class="food-management-container">
+        <div class="reviews-management-container">
 
             <h1>Manage Customer Reviews</h1>
 
@@ -123,9 +123,9 @@ unset($_SESSION["review_message"]);
 
             <?php endif; ?>
 
-            <div class="table-container">
+            <div class="reviews-table-container">
 
-                <table>
+                <table class="reviews-table">
 
                     <thead>
 
@@ -161,8 +161,8 @@ unset($_SESSION["review_message"]);
                                         <?= htmlspecialchars($review["food_name"]) ?>
                                     </td>
 
-                                    <td>
-                                        <?= (int) $review["rating"] ?>/5
+                                    <td class="review-comment">
+                                        <?= htmlspecialchars($review["comment"]) ?>
                                     </td>
 
                                     <td>
@@ -188,7 +188,7 @@ unset($_SESSION["review_message"]);
                                             <button
                                                 type="submit"
                                                 name="delete_review"
-                                                class="delete-button">
+                                                class="review-delete-button">
                                                 Delete
                                             </button>
 
