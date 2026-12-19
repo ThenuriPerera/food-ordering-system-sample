@@ -141,11 +141,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     <nav>
 
-        <a href="../index.html">
+        <a href="../index.php">
             Home
         </a>
 
-        <a href="../menu.html">
+        <a href="../menu/index.php">
             Menu
         </a>
 

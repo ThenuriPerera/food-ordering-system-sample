@@ -1,6 +1,8 @@
 (function () {
     const forms = Array.from(
-        document.querySelectorAll('form[action="cart/add.php"]')
+        document.querySelectorAll(
+            'form[action="cart/add.php"], form[action="../cart/add.php"]'
+        )
     );
 
     if (forms.length === 0) {
@@ -20,7 +22,10 @@
         button.disabled = true;
     });
 
-    fetch("cart/csrf-token.php", {
+    const nestedForm = forms.some(function (form) {
+        return form.getAttribute("action").startsWith("../");
+    });
+    fetch(nestedForm ? "../cart/csrf-token.php" : "cart/csrf-token.php", {
         credentials: "same-origin",
         headers: { Accept: "application/json" }
     })

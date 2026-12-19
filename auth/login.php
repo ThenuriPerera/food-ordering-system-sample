@@ -142,7 +142,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             Home
         </a>
 
-        <a href="../menu.html">
+        <a href="../menu/index.php">
             Menu
         </a>
 

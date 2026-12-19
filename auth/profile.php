@@ -42,11 +42,11 @@ if (!isset($_SESSION["user_id"])) {
 
     <nav>
 
-        <a href="../index.html">
+        <a href="../index.php">
             Home
         </a>
 
-        <a href="../menu.html">
+        <a href="../menu/index.php">
             Menu
         </a>
 

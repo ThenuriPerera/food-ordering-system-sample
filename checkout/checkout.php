@@ -183,7 +183,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["place_order"])) {
 
     <nav>
         <a href="../index.php">Home</a>
-        <a href="../menu.html">Menu</a>
+        <a href="../menu/index.php">Menu</a>
         <a href="../cart/cart.php">My Cart</a>
     </nav>
 </header>

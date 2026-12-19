@@ -211,19 +211,19 @@ if ($statusResult) {
                     <p>View and update customer orders.</p>
                 </a>
 
-                <a href="coupons.php" class="dashboard-nav-card">
+                <a href="coupons/coupons.php" class="dashboard-nav-card">
                     <span class="dashboard-nav-icon">🎟️</span>
                     <h3>Manage Coupons</h3>
                     <p>Create and manage discount coupons.</p>
                 </a>
 
-                <a href="reviews.php" class="dashboard-nav-card">
+                <a href="reviews/reviews.php" class="dashboard-nav-card">
                     <span class="dashboard-nav-icon">⭐</span>
                     <h3>Manage Reviews</h3>
                     <p>View and manage customer reviews.</p>
                 </a>
 
-                <a href="reports.php" class="dashboard-nav-card">
+                <a href="reports/reports.php" class="dashboard-nav-card">
 
                     <div class="dashboard-nav-icon">
                         📊

@@ -111,7 +111,7 @@ try {
 
     // Go to existing order success page
     header(
-        "Location: ../order-success.php?order_id=" . $orderId
+        "Location: ../checkout/success.php?order_id=" . $orderId
     );
     exit;
 

@@ -32,11 +32,11 @@ $orderId = filter_input(INPUT_GET, "order_id", FILTER_VALIDATE_INT);
         <p>Order ID: <?php echo htmlspecialchars((string) $orderId); ?></p>
     <?php endif; ?>
 
-    <a href="../checkout.php">Return to Checkout</a>
+    <a href="../checkout/checkout.php">Return to Checkout</a>
 
     <br><br>
 
-    <a href="../menu.html">Continue Shopping</a>
+    <a href="../menu/index.php">Continue Shopping</a>
 
 </body>
 

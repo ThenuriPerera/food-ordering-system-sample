@@ -74,7 +74,7 @@ foreach ($_SESSION["cart"] as $foodId => $quantity) {
 
     <nav>
         <a href="../index.php">Home</a>
-        <a href="../menu.html">Menu</a>
+        <a href="../menu/index.php">Menu</a>
         <a href="cart.php">Cart (<?= $totalItems ?>)</a>
     </nav>
 
@@ -184,12 +184,12 @@ foreach ($_SESSION["cart"] as $foodId => $quantity) {
                 Total: Rs. <?= number_format($totalPrice, 2) ?>
             </h2>
 
-            <a href="../menu.html" class="add-food-button">
+            <a href="../menu/index.php" class="add-food-button">
                 Continue Shopping
             </a>
 
             <div class="cart-actions">
-                <a href="../menu.html" class="cart-button">
+                <a href="../menu/index.php" class="cart-button">
                     Continue Shopping
                 </a>
 
@@ -202,7 +202,7 @@ foreach ($_SESSION["cart"] as $foodId => $quantity) {
 
             <p>Your shopping cart is empty.</p>
 
-            <a href="../menu.html" class="add-food-button">
+            <a href="../menu/index.php" class="add-food-button">
                 Browse Food Menu
             </a>
 

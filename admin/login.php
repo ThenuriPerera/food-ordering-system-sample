@@ -86,7 +86,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <div class="logo">🍔 Foodie Admin</div>
     <nav>
         <a href="../index.php">Home</a>
-        <a href="../menu.html">Menu</a>
+        <a href="../../menu/index.php">Menu</a>
         <a href="login.php">Admin Login</a>
     </nav>
 </header>

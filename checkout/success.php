@@ -94,7 +94,7 @@ $itemsResult = mysqli_stmt_get_result($stmt);
 
     <nav>
         <a href="../index.php">Home</a>
-        <a href="../menu.html">Menu</a>
+        <a href="../menu/index.php">Menu</a>
         <a href="../auth/profile.php">My Profile</a>
     </nav>
 </header>
@@ -194,7 +194,7 @@ $itemsResult = mysqli_stmt_get_result($stmt);
             <?= htmlspecialchars($order["created_at"]) ?>
         </p>
 
-        <a href="../menu.html" class="add-food-button">
+        <a href="../menu/index.php" class="add-food-button">
             Continue Shopping
         </a>
 

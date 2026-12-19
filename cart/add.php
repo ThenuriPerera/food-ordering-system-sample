@@ -7,7 +7,7 @@ require_once __DIR__ . "/../includes/functions.php";
 
 // Accept POST requests only
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    header("Location: ../menu.html");
+    header("Location: ../menu/index.php");
     exit;
 }
 
@@ -32,7 +32,7 @@ $quantity = filter_input(
 
 // Validate food ID and quantity
 if (!$foodId || $foodId < 1 || !$quantity || $quantity < 1 || $quantity > 99) {
-    header("Location: ../menu.html?error=invalid");
+    header("Location: ../menu/index.php?error=invalid");
     exit;
 }
 
@@ -52,7 +52,7 @@ mysqli_stmt_close($stmt);
 
 if (!$food) {
     mysqli_close($conn);
-    header("Location: ../menu.html?error=not_found");
+    header("Location: ../menu/index.php?error=not_found");
     exit;
 }
 

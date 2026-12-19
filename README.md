@@ -3,7 +3,7 @@
 ## Admin login
 
 Import `database/schema.sql` into MySQL to create the database and demo admin account.
-Then open `http://localhost/food-ordering-sample/admin/login.php` and sign in with:
+Then open `http://localhost/projects/food-ordering-sample/admin/login.php` and sign in with:
 
 - Email: `admin@foodie.local`
 - Password: `FoodieAdmin@2026!`

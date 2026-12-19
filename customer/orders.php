@@ -44,7 +44,7 @@ $result = mysqli_stmt_get_result($stmt);
     <div class="logo">Foodie</div>
     <nav>
         <a href="../index.php">Home</a>
-        <a href="../menu.html">Menu</a>
+        <a href="../menu/index.php">Menu</a>
         <a href="../auth/profile.php">Profile</a>
         <form class="logout-form" method="POST" action="../auth/logout.php">
             <input type="hidden" name="csrf_token" value="<?= e(generateCSRFToken()) ?>">

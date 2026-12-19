@@ -146,7 +146,7 @@ $result = $stmt->get_result();
 
                 <h3>You haven't placed any orders yet.</h3>
 
-                <a href="../menu.html">Explore Our Menu</a>
+                <a href="../menu/index.php">Explore Our Menu</a>
 
             </div>
 
